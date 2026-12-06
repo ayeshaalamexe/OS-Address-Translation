@@ -1,6 +1,5 @@
 # Topic 10 - Intel IA-32 and x86-64 Address Translation
-
-**Student:** [AYESHA ALAM], [509756] (single-student project, all parts written by me)
+**Student:** [AYESHA ALAM], [509756]
 **Course:** Operating Systems - Semester Project, Memory Management, Topic 10
 
 A C simulator that translates an address through segmentation, IA-32 two-level
