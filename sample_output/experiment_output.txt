@@ -1,0 +1,14 @@
+
+TLB experiment: 2000 accesses, 80% to 8 hot pages, 20% spread over 64 pages
+(times: TLB=10 ns, memory=100 ns)
+
+TLB size  hit ratio    EAT IA-32      EAT PAE   EAT x86-64
+       1       8.3%     293.3 ns     384.9 ns     476.6 ns
+       2      16.2%     277.6 ns     361.4 ns     445.2 ns
+       4      32.3%     245.4 ns     313.1 ns     380.8 ns
+       8      61.8%     186.4 ns     224.6 ns     262.8 ns
+      16      84.0%     142.1 ns     158.1 ns     174.2 ns
+      32      89.1%     131.7 ns     142.6 ns     153.4 ns
+      64      96.8%     116.4 ns     119.6 ns     122.8 ns
+
+Results written to tlb_experiment.csv (use it for the graph).

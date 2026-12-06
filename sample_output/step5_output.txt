@@ -1,0 +1,43 @@
+
+Translate virtual address 0x00007F1234567ABC
+  [Walk] level 1 (PML4): index=254
+  [Walk] level 2 (PDPT): index=72
+  [Walk] level 3 (page directory): index=418
+  [Walk] level 4 (page table): index=359
+  [Walk] 4 KB page: frame=0x1A2B3C offset=0xABC
+  RESULT: physical address = 0x1A2B3CABC
+
+Translate virtual address 0xFFFF800000001025
+  [Walk] level 1 (PML4): index=256
+  [Walk] level 2 (PDPT): index=0
+  [Walk] level 3 (page directory): index=0
+  [Walk] level 4 (page table): index=1
+  [Walk] 4 KB page: frame=0x55 offset=0x25
+  RESULT: physical address = 0x55025
+
+Translate virtual address 0x00007F00002ABCDE
+  [Walk] level 1 (PML4): index=254
+  [Walk] level 2 (PDPT): index=0
+  [Walk] level 3 (page directory): index=1
+  [Walk] 2 MB page: frame=0x20000 offset=0xABCDE
+  RESULT: physical address = 0x200ABCDE
+
+Translate virtual address 0x0000000040123456
+  [Walk] level 1 (PML4): index=0
+  [Walk] level 2 (PDPT): index=1
+  [Walk] 1 GB page: frame=0x80000 offset=0x123456
+  RESULT: physical address = 0x80123456
+
+Translate virtual address 0x0000800000000000
+  FAULT: non-canonical address (bits 63-48 must equal bit 47)
+
+Translate virtual address 0x00007F1234568000
+  [Walk] level 1 (PML4): index=254
+  [Walk] level 2 (PDPT): index=72
+  [Walk] level 3 (page directory): index=418
+  [Walk] level 4 (page table): index=360
+  PAGE FAULT: page table entry 360 not present
+
+Translate virtual address 0x00007F9999999000
+  [Walk] level 1 (PML4): index=255
+  PAGE FAULT: PML4 entry 255 not present

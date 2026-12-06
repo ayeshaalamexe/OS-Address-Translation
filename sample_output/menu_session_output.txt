@@ -1,0 +1,148 @@
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: Selectors: 0010 (base 400000, limit FFFFF), 0018 (base 80000000, limit FFFF),
+           0020 (flat: base 0, limit FFFFFFFF)
+Enter selector and offset in hex (e.g. 0010 3025): 
+[IA-32] logical address 0010:00003025
+  [Seg  ] selector=0x0010 -> index=2, table=GDT, RPL=0
+  [Seg  ] linear = base 0x400000 + offset 0x3025 = 0x00403025
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (page directory): index=1
+  [Walk ] level 2 (page table): index=3
+  [Walk ] 4 KB page: frame=0x7 offset=0x25
+  RESULT: physical address = 0x7025
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: Selectors: 0010 (base 400000, limit FFFFF), 0018 (base 80000000, limit FFFF),
+           0020 (flat: base 0, limit FFFFFFFF)
+Enter selector and offset in hex (e.g. 0010 3025): 
+[IA-32] logical address 0010:00003025
+  [Seg  ] selector=0x0010 -> index=2, table=GDT, RPL=0
+  [Seg  ] linear = base 0x400000 + offset 0x3025 = 0x00403025
+  [TLB  ] HIT  (4 KB page, vpn=0x403) - no table walk
+  RESULT: physical address = 0x7025
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: Selectors: 0010 (base 400000, limit FFFFF), 0018 (base 80000000, limit FFFF),
+           0020 (flat: base 0, limit FFFFFFFF)
+Enter selector and offset in hex (e.g. 0010 3025): 
+[PAE] logical address 0020:C0403025
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0xC0403025 = 0xC0403025
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PDPT): index=3
+  [Walk ] level 2 (page directory): index=2
+  [Walk ] level 3 (page table): index=3
+  [Walk ] 4 KB page: frame=0x5ABCDE offset=0x25
+  RESULT: physical address = 0x5ABCDE025
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: Enter a 64-bit virtual address in hex (e.g. 00007F1234567ABC): 
+[x86-64] virtual address 0x00007F1234567ABC
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PML4): index=254
+  [Walk ] level 2 (PDPT): index=72
+  [Walk ] level 3 (page directory): index=418
+  [Walk ] level 4 (page table): index=359
+  [Walk ] 4 KB page: frame=0x1A2B3C offset=0xABC
+  RESULT: physical address = 0x1A2B3CABC
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: Enter a 64-bit virtual address in hex (e.g. 00007F1234567ABC): 
+[x86-64] virtual address 0x00007F1234567ABC
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] HIT  (4 KB page, vpn=0x7F1234567) - no table walk
+  RESULT: physical address = 0x1A2B3CABC
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: 
+=== IA-32: TLB size 4 ===
+  slot  0: vpn=0x403 (4 KB page) -> phys base 0x7000
+  hits=1 misses=1 faults=0 hit ratio=50.0%  EAT=210.0 ns
+
+=== PAE: TLB size 4 ===
+  slot  0: vpn=0xC0403 (4 KB page) -> phys base 0x5ABCDE000
+  hits=0 misses=1 faults=0 hit ratio=0.0%  EAT=410.0 ns
+
+=== x86-64: TLB size 4 ===
+  slot  0: vpn=0x7F1234567 (4 KB page) -> phys base 0x1A2B3C000
+  hits=1 misses=1 faults=0 hit ratio=50.0%  EAT=310.0 ns
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: New TLB size: TLB size set to 2 (TLBs flushed).
+
+===== IA-32 / x86-64 Address Translation Simulator =====
+1) IA-32   : segmentation + 2-level paging + TLB
+2) PAE     : segmentation + 3-level paging + TLB
+3) x86-64  : 4-level paging + TLB
+4) Run all worked examples (demo)
+5) TLB experiment (size vs hit ratio)
+6) Show TLB contents and statistics
+7) Flush all TLBs
+8) Set TLB size (1-64)
+0) Exit
+Choice: 

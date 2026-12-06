@@ -1,1 +1,179 @@
-files
+##### IA-32: segmentation + two-level paging + TLB #####
+[IA-32] logical address 0010:00003025
+  [Seg  ] selector=0x0010 -> index=2, table=GDT, RPL=0
+  [Seg  ] linear = base 0x400000 + offset 0x3025 = 0x00403025
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (page directory): index=1
+  [Walk ] level 2 (page table): index=3
+  [Walk ] 4 KB page: frame=0x7 offset=0x25
+  RESULT: physical address = 0x7025
+
+[IA-32] logical address 0010:00003FFF
+  [Seg  ] selector=0x0010 -> index=2, table=GDT, RPL=0
+  [Seg  ] linear = base 0x400000 + offset 0x3FFF = 0x00403FFF
+  [TLB  ] HIT  (4 KB page, vpn=0x403) - no table walk
+  RESULT: physical address = 0x7FFF
+
+[IA-32] logical address 0020:00812345
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0x812345 = 0x00812345
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (page directory): index=2
+  [Walk ] 4 MB page: frame=0x400 offset=0x12345
+  RESULT: physical address = 0x412345
+
+[IA-32] logical address 0010:00100000
+  [Seg  ] selector=0x0010 -> index=2, table=GDT, RPL=0
+  SEGMENT FAULT: offset 0x100000 exceeds limit 0xFFFFF
+
+[IA-32] logical address 0010:00000000
+  [Seg  ] selector=0x0010 -> index=2, table=GDT, RPL=0
+  [Seg  ] linear = base 0x400000 + offset 0x0 = 0x00400000
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (page directory): index=1
+  [Walk ] level 2 (page table): index=0
+  PAGE FAULT: page table entry 0 not present
+
+[IA-32] logical address 0018:00000000
+  [Seg  ] selector=0x0018 -> index=3, table=GDT, RPL=0
+  [Seg  ] linear = base 0x80000000 + offset 0x0 = 0x80000000
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (page directory): index=512
+  PAGE FAULT: page directory entry 512 not present
+
+[IA-32] logical address 0028:00000000
+  [Seg  ] selector=0x0028 -> index=5, table=GDT, RPL=0
+  SEGMENT FAULT: index outside GDT
+
+
+##### PAE: three levels, 36-bit physical addresses #####
+[PAE] logical address 0020:C0403025
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0xC0403025 = 0xC0403025
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PDPT): index=3
+  [Walk ] level 2 (page directory): index=2
+  [Walk ] level 3 (page table): index=3
+  [Walk ] 4 KB page: frame=0x5ABCDE offset=0x25
+  RESULT: physical address = 0x5ABCDE025
+
+[PAE] logical address 0020:C0403FFF
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0xC0403FFF = 0xC0403FFF
+  [TLB  ] HIT  (4 KB page, vpn=0xC0403) - no table walk
+  RESULT: physical address = 0x5ABCDEFFF
+
+[PAE] logical address 0020:00403025
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0x403025 = 0x00403025
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PDPT): index=0
+  [Walk ] level 2 (page directory): index=2
+  [Walk ] level 3 (page table): index=3
+  [Walk ] 4 KB page: frame=0x7 offset=0x25
+  RESULT: physical address = 0x7025
+
+[PAE] logical address 0020:801234AB
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0x801234AB = 0x801234AB
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PDPT): index=2
+  [Walk ] level 2 (page directory): index=0
+  [Walk ] 2 MB page: frame=0x100000 offset=0x1234AB
+  RESULT: physical address = 0x1001234AB
+
+[PAE] logical address 0020:40000000
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0x40000000 = 0x40000000
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PDPT): index=1
+  PAGE FAULT: PDPT entry 1 not present
+
+[PAE] logical address 0020:C0404000
+  [Seg  ] selector=0x0020 -> index=4, table=GDT, RPL=0
+  [Seg  ] linear = base 0x0 + offset 0xC0404000 = 0xC0404000
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PDPT): index=3
+  [Walk ] level 2 (page directory): index=2
+  [Walk ] level 3 (page table): index=4
+  PAGE FAULT: page table entry 4 not present
+
+
+##### x86-64: four levels, canonical addresses #####
+[x86-64] virtual address 0x00007F1234567ABC
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PML4): index=254
+  [Walk ] level 2 (PDPT): index=72
+  [Walk ] level 3 (page directory): index=418
+  [Walk ] level 4 (page table): index=359
+  [Walk ] 4 KB page: frame=0x1A2B3C offset=0xABC
+  RESULT: physical address = 0x1A2B3CABC
+
+[x86-64] virtual address 0x00007F1234567DEF
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] HIT  (4 KB page, vpn=0x7F1234567) - no table walk
+  RESULT: physical address = 0x1A2B3CDEF
+
+[x86-64] virtual address 0xFFFF800000001025
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PML4): index=256
+  [Walk ] level 2 (PDPT): index=0
+  [Walk ] level 3 (page directory): index=0
+  [Walk ] level 4 (page table): index=1
+  [Walk ] 4 KB page: frame=0x55 offset=0x25
+  RESULT: physical address = 0x55025
+
+[x86-64] virtual address 0x00007F00002ABCDE
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PML4): index=254
+  [Walk ] level 2 (PDPT): index=0
+  [Walk ] level 3 (page directory): index=1
+  [Walk ] 2 MB page: frame=0x20000 offset=0xABCDE
+  RESULT: physical address = 0x200ABCDE
+
+[x86-64] virtual address 0x0000000040123456
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PML4): index=0
+  [Walk ] level 2 (PDPT): index=1
+  [Walk ] 1 GB page: frame=0x80000 offset=0x123456
+  RESULT: physical address = 0x80123456
+
+[x86-64] virtual address 0x0000800000000000
+  FAULT: non-canonical address (bits 63-48 must equal bit 47)
+
+[x86-64] virtual address 0x00007F1234568000
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PML4): index=254
+  [Walk ] level 2 (PDPT): index=72
+  [Walk ] level 3 (page directory): index=418
+  [Walk ] level 4 (page table): index=360
+  PAGE FAULT: page table entry 360 not present
+
+[x86-64] virtual address 0x00007F9999999000
+  [Seg  ] 64-bit mode: segment bases are 0 (flat), so linear = virtual
+  [TLB  ] MISS - walking the page tables
+  [Walk ] level 1 (PML4): index=255
+  PAGE FAULT: PML4 entry 255 not present
+
+=== IA-32: TLB size 4 ===
+  slot  0: vpn=0x403 (4 KB page) -> phys base 0x7000
+  slot  1: vpn=0x2 (4 MB page) -> phys base 0x400000
+  hits=1 misses=4 faults=2 hit ratio=20.0%  EAT=270.0 ns
+
+=== PAE: TLB size 4 ===
+  slot  0: vpn=0xC0403 (4 KB page) -> phys base 0x5ABCDE000
+  slot  1: vpn=0x403 (4 KB page) -> phys base 0x7000
+  slot  2: vpn=0x400 (2 MB page) -> phys base 0x100000000
+  hits=1 misses=5 faults=2 hit ratio=16.7%  EAT=360.0 ns
+
+=== x86-64: TLB size 4 ===
+  slot  0: vpn=0x7F1234567 (4 KB page) -> phys base 0x1A2B3C000
+  slot  1: vpn=0xFFFF800000001 (4 KB page) -> phys base 0x55000
+  slot  2: vpn=0x3F80001 (2 MB page) -> phys base 0x20000000
+  slot  3: vpn=0x1 (1 GB page) -> phys base 0x80000000
+  hits=1 misses=6 faults=3 hit ratio=14.3%  EAT=452.9 ns

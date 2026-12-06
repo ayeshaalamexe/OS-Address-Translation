@@ -1,0 +1,43 @@
+
+Translate logical address 0x0010:0x00003025
+  [Segment] selector=0x0010 -> index=2, table=GDT
+  [Segment] base=0x00400000 limit=0x000FFFFF offset=0x00003025
+  [Segment] linear = base + offset = 0x00403025
+  [Paging ] dir=1 table=3 offset=0x025
+  [Paging ] frame=7 -> physical = 7*4096 + 0x025 = 0x00007025
+  RESULT: physical address = 0x00007025
+
+Translate logical address 0x0010:0x00003FFF
+  [Segment] selector=0x0010 -> index=2, table=GDT
+  [Segment] base=0x00400000 limit=0x000FFFFF offset=0x00003FFF
+  [Segment] linear = base + offset = 0x00403FFF
+  [Paging ] dir=1 table=3 offset=0xFFF
+  [Paging ] frame=7 -> physical = 7*4096 + 0xFFF = 0x00007FFF
+  RESULT: physical address = 0x00007FFF
+
+Translate logical address 0x0010:0x00100000
+  [Segment] selector=0x0010 -> index=2, table=GDT
+  [Segment] base=0x00400000 limit=0x000FFFFF offset=0x00100000
+  SEGMENT FAULT: offset exceeds limit
+
+Translate logical address 0x0010:0x00000000
+  [Segment] selector=0x0010 -> index=2, table=GDT
+  [Segment] base=0x00400000 limit=0x000FFFFF offset=0x00000000
+  [Segment] linear = base + offset = 0x00400000
+  [Paging ] dir=1 table=0 offset=0x000
+  PAGE FAULT: page table entry 0 not present
+
+Translate logical address 0x0018:0x00000000
+  [Segment] selector=0x0018 -> index=3, table=GDT
+  [Segment] base=0x80000000 limit=0x0000FFFF offset=0x00000000
+  [Segment] linear = base + offset = 0x80000000
+  [Paging ] dir=512 table=0 offset=0x000
+  PAGE FAULT: page directory entry 512 not present
+
+Translate logical address 0x0028:0x00000000
+  [Segment] selector=0x0028 -> index=5, table=GDT
+  SEGMENT FAULT: index outside GDT
+
+Translate logical address 0x0008:0x00000000
+  [Segment] selector=0x0008 -> index=1, table=GDT
+  SEGMENT FAULT: segment not present

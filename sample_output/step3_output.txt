@@ -1,0 +1,98 @@
+
+Translate 0x0010:0x00003025
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00003025 = 0x00403025
+  [TLB    ] MISS vpn=0x00403 -> walking page tables
+  [Paging ] dir=1 table=3 offset=0x025
+  [Paging ] physical = 7*4096 + 0x025 = 0x00007025
+  RESULT: physical address = 0x00007025
+  TLB contents: [vpn=0x00403->f7] [empty] [empty] [empty] 
+
+Translate 0x0010:0x00003FFF
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00003FFF = 0x00403FFF
+  [TLB    ] HIT  vpn=0x00403 -> frame 7 (no table walk)
+  [Paging ] physical = 7*4096 + 0xFFF = 0x00007FFF
+  RESULT: physical address = 0x00007FFF
+  TLB contents: [vpn=0x00403->f7] [empty] [empty] [empty] 
+
+Translate 0x0010:0x00004010
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00004010 = 0x00404010
+  [TLB    ] MISS vpn=0x00404 -> walking page tables
+  [Paging ] dir=1 table=4 offset=0x010
+  [Paging ] physical = 9*4096 + 0x010 = 0x00009010
+  RESULT: physical address = 0x00009010
+  TLB contents: [vpn=0x00403->f7] [vpn=0x00404->f9] [empty] [empty] 
+
+Translate 0x0010:0x00005020
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00005020 = 0x00405020
+  [TLB    ] MISS vpn=0x00405 -> walking page tables
+  [Paging ] dir=1 table=5 offset=0x020
+  [Paging ] physical = 11*4096 + 0x020 = 0x0000B020
+  RESULT: physical address = 0x0000B020
+  TLB contents: [vpn=0x00403->f7] [vpn=0x00404->f9] [vpn=0x00405->f11] [empty] 
+
+Translate 0x0010:0x00006030
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00006030 = 0x00406030
+  [TLB    ] MISS vpn=0x00406 -> walking page tables
+  [Paging ] dir=1 table=6 offset=0x030
+  [Paging ] physical = 13*4096 + 0x030 = 0x0000D030
+  RESULT: physical address = 0x0000D030
+  TLB contents: [vpn=0x00403->f7] [vpn=0x00404->f9] [vpn=0x00405->f11] [vpn=0x00406->f13] 
+
+Translate 0x0010:0x00007040
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00007040 = 0x00407040
+  [TLB    ] MISS vpn=0x00407 -> walking page tables
+  [Paging ] dir=1 table=7 offset=0x040
+  [TLB    ] full -> evicting LRU entry: vpn=0x00403 (slot 0)
+  [Paging ] physical = 15*4096 + 0x040 = 0x0000F040
+  RESULT: physical address = 0x0000F040
+  TLB contents: [vpn=0x00407->f15] [vpn=0x00404->f9] [vpn=0x00405->f11] [vpn=0x00406->f13] 
+
+Translate 0x0010:0x00003025
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00003025 = 0x00403025
+  [TLB    ] MISS vpn=0x00403 -> walking page tables
+  [Paging ] dir=1 table=3 offset=0x025
+  [TLB    ] full -> evicting LRU entry: vpn=0x00404 (slot 1)
+  [Paging ] physical = 7*4096 + 0x025 = 0x00007025
+  RESULT: physical address = 0x00007025
+  TLB contents: [vpn=0x00407->f15] [vpn=0x00403->f7] [vpn=0x00405->f11] [vpn=0x00406->f13] 
+
+Translate 0x0010:0x00007048
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00007048 = 0x00407048
+  [TLB    ] HIT  vpn=0x00407 -> frame 15 (no table walk)
+  [Paging ] physical = 15*4096 + 0x048 = 0x0000F048
+  RESULT: physical address = 0x0000F048
+  TLB contents: [vpn=0x00407->f15] [vpn=0x00403->f7] [vpn=0x00405->f11] [vpn=0x00406->f13] 
+
+Translate 0x0010:0x00100000
+  [Segment] selector=0x0010 -> index=2
+  SEGMENT FAULT: offset 0x00100000 exceeds limit 0x000FFFFF
+
+Translate 0x0010:0x00008000
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00008000 = 0x00408000
+  [TLB    ] MISS vpn=0x00408 -> walking page tables
+  [Paging ] dir=1 table=8 offset=0x000
+  PAGE FAULT: page table entry 8 not present
+
+=== TLB statistics ===
+Hits=2  Misses=7  Hit ratio=22.2%
+Effective access time = 265.6 ns (TLB=10ns, memory=100ns)
+
+*** TLB flushed (as on a CR3 reload) ***
+
+Translate 0x0010:0x00007040
+  [Segment] selector=0x0010 -> index=2
+  [Segment] linear = 0x00400000 + 0x00007040 = 0x00407040
+  [TLB    ] MISS vpn=0x00407 -> walking page tables
+  [Paging ] dir=1 table=7 offset=0x040
+  [Paging ] physical = 15*4096 + 0x040 = 0x0000F040
+  RESULT: physical address = 0x0000F040
+  TLB contents: [vpn=0x00407->f15] [empty] [empty] [empty] 

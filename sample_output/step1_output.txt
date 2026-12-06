@@ -1,0 +1,10 @@
+Selector 0x0010 -> index=2  table=GDT  RPL=0
+Selector 0x001F -> index=3  table=LDT  RPL=3
+
+IA-32 2-level  0x00403025 -> dir=1  table=3  offset=0x025
+IA-32 4MB page 0x00403025 -> dir=1  offset=0x003025
+PAE            0xC0403025 -> pdpt=3  dir=2  table=3  offset=0x025
+
+x86-64         0x00007F1234567ABC -> pml4=254  pdpt=72  dir=418  table=359  offset=0xABC
+x86-64         0xFFFF800000001000 -> pml4=256  pdpt=0  dir=0  table=1  offset=0x000
+x86-64         0x0000800000000000 -> NON-CANONICAL (fault)

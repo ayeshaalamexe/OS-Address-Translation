@@ -1,0 +1,30 @@
+
+Translate linear 0xC0403025 (PAE)
+  [PAE] pdpt=3 dir=2
+  [PAE] table=3 offset=0x025
+  [PAE] frame=0x5ABCDE -> physical = 0x5ABCDE*4096 + 0x025 = 0x5ABCDE025
+  RESULT: physical address = 0x5ABCDE025 (36-bit)
+
+Translate linear 0x00403025 (PAE)
+  [PAE] pdpt=0 dir=2
+  [PAE] table=3 offset=0x025
+  [PAE] frame=0x7 -> physical = 0x7*4096 + 0x025 = 0x000007025
+  RESULT: physical address = 0x000007025 (36-bit)
+
+Translate linear 0x801234AB (PAE)
+  [PAE] pdpt=2 dir=0
+  [PAE] 2 MB page: physical = 0x100000*4096 + 0x1234AB = 0x1001234AB
+  RESULT: physical address = 0x1001234AB (36-bit)
+
+Translate linear 0x40000000 (PAE)
+  [PAE] pdpt=1 dir=0
+  PAGE FAULT: PDPT entry 1 not present
+
+Translate linear 0xC0800000 (PAE)
+  [PAE] pdpt=3 dir=4
+  PAGE FAULT: page directory entry 4 not present
+
+Translate linear 0xC0404000 (PAE)
+  [PAE] pdpt=3 dir=2
+  [PAE] table=4 offset=0x000
+  PAGE FAULT: page table entry 4 not present
