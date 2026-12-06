@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Address Translation Dashboard</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1c2030;--mut:#6a7186;--line:#dfe2ea;--acc:#3b5bdb;--ok:#2b8a3e;--bad:#c92a2a;--warn:#e67700;--hit:#e6f4ea;--ins:#e7eefe;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1b1e29;--ink:#e8eaf2;--mut:#9aa1b8;--line:#2d3144;--acc:#7b9bff;--ok:#5fd07a;--bad:#ff7b7b;--warn:#ffb347;--hit:#173325;--ins:#1c2848;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141c;--card:#1b1e29;--ink:#e8eaf2;--mut:#9aa1b8;--line:#2d3144;--acc:#7b9bff;--ok:#5fd07a;--bad:#ff7b7b;--warn:#ffb347;--hit:#173325;--ins:#1c2848;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1120px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:1.35rem;margin:0}h2{font-size:1rem;margin:0 0 10px}
+.mut{color:var(--mut)}.mono,td,.big,input{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.wide{grid-column:1/-1}
+@media(max-width:820px){.g{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button.on,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.chip{font-size:.8rem;padding:4px 9px;border-radius:99px}
+label{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 3px}
+input{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em}
+.big{font-size:1.7rem;font-weight:700;word-break:break-all}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bar{display:flex;gap:4px;overflow-x:auto;margin:10px 0}
+.fld{min-width:62px;padding:6px 7px;border-radius:6px;border-top:3px solid hsl(var(--h) 65% 50%);background:hsl(var(--h) 70% 50%/.14);text-align:center}
+.fld small,.fld i{display:block;font-size:.68rem;color:var(--mut);font-style:normal}.fld b{font-family:ui-monospace,Menlo,Consolas,monospace}
+ol{list-style:none;margin:8px 0 0;padding:0}
+li{border-left:4px solid var(--line);padding:3px 0 3px 10px;margin:4px 0;font-size:.88rem}
+li.seg{border-color:var(--acc)}li.hit,li.ok{border-color:var(--ok)}li.miss,li.warn{border-color:var(--warn)}li.bad{border-color:var(--bad);color:var(--bad)}li.walk{border-color:var(--mut)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600}
+tr.hit{background:var(--hit)}tr.new{background:var(--ins)}td.e{color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.tile b{display:block;font-size:1.25rem}.tile span{font-size:.72rem;color:var(--mut)}
+svg{width:100%;height:auto}svg text{fill:var(--mut);font-size:11px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;margin-top:6px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tag{padding:1px 8px;border-radius:99px;font-size:.75rem;background:var(--ins)}
+footer{margin:14px 0 4px;font-size:.8rem;color:var(--mut)}
+</style></head><body><div class="w">
+<header><div><h1>Address Translation Dashboard</h1><div class="mut">Topic 10 · IA-32, PAE and x86-64 with a TLB</div></div><button id="th">Light / dark</button></header>
+<div class="g">
+<section class="card"><h2>Translate an address</h2>
+<div class="tabs" id="tabs"></div>
+<div id="selg"><label for="sel">Segment selector (hex)</label><input id="sel" value="0010" autocomplete="off"></div>
+<label for="off" id="offl">Offset (hex)</label><input id="off" autocomplete="off">
+<div class="err" id="err"></div>
+<div class="row"><button class="pri" id="go">Translate</button><button id="demo">Run demo</button></div>
+<label>Examples</label><div class="row" id="chips" style="margin-top:2px"></div>
+<label for="sz">TLB size (entries)</label>
+<div class="row" style="margin-top:2px"><select id="sz"></select><button id="fl">Flush TLB</button><button id="rs">Reset stats</button></div>
+</section>
+<section class="card"><h2>Result</h2><div id="res"></div><div id="bd"></div><ol id="steps"></ol></section>
+<section class="card"><h2>TLB contents</h2><div class="sc"><table id="tlb"></table></div></section>
+<section class="card"><h2>Statistics</h2><div class="tiles" id="tiles"></div><p class="mut" id="eat" style="margin:10px 0 0"></p></section>
+<section class="card wide"><h2>TLB experiment: effective access time vs TLB size</h2>
+<div class="mut" style="font-size:.82rem">2000 accesses, 80% to 8 hot pages and 20% spread over 64 pages. Numbers under the sizes are hit ratios. Times: TLB 10 ns, memory 100 ns.</div>
+<div id="chart"></div><div class="lg" id="lg"></div></section>
+<section class="card wide"><h2>History</h2><div class="sc"><table id="hist"></table></div></section>
+</div>
+<footer>Companion visualisation: the graded simulator is the C program. This page mirrors its logic and test results (same tables, segments and LRU TLB).</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),SZ={12:"4 KB",21:"2 MB",22:"4 MB",30:"1 GB"};
+const T_TLB=10,T_MEM=100,PS=4096n;
+const M=[{n:"IA-32",L:2,b:[10,10],ln:["Page directory","Page table"]},
+{n:"PAE",L:3,b:[2,9,9],ln:["PDPT","Page directory","Page table"]},
+{n:"x86-64",L:4,b:[9,9,9,9],ln:["PML4","PDPT","Page directory","Page table"],ab:48}];
+const S=M.map(()=>({tlb:[],tick:0,h:0,m:0,f:0,root:{}}));
+const GDT={2:{b:0x400000n,l:0xFFFFFn},3:{b:0x80000000n,l:0xFFFFn},4:{b:0n,l:0xFFFFFFFFn}};
+let cur=0,tlbSize=4,hist=[],lastR=[null,null,null];
+const hex=(v,w=0)=>"0x"+v.toString(16).toUpperCase().padStart(w,"0");
+const shiftOf=(m,l)=>{let s=12;for(let j=l+1;j<m.L;j++)s+=m.b[j];return s};
+const idxOf=(m,va,l)=>Number((va>>BigInt(shiftOf(m,l)))&((1n<<BigInt(m.b[l]))-1n));
+function map(mi,va,fr,leaf){const m=M[mi];let t=S[mi].root;va=BigInt(va);
+ for(let i=0;i<leaf;i++){const k=idxOf(m,va,i);if(!t[k])t[k]={next:{}};t=t[k].next}
+ t[idxOf(m,va,leaf)]={frame:BigInt(fr)}}
+[[0x403000,7],[0x404000,9],[0x405000,11],[0x406000,13],[0x407000,15]].forEach(a=>map(0,a[0],a[1],1));
+map(0,0x800000,0x400,0);
+map(1,0xC0403000,0x5ABCDE,2);map(1,0x403000,7,2);map(1,0x80000000,0x100000,1);
+map(2,0x00007F1234567000n,0x1A2B3C,3);map(2,0xFFFF800000001000n,0x55,3);map(2,0x00007F0000200000n,0x20000,2);map(2,0x40000000n,0x80000,1);
+const eat=(mi,h)=>h*(T_TLB+T_MEM)+(1-h)*(T_TLB+(M[mi].L+1)*T_MEM);
+const mask=s=>(1n<<BigInt(s))-1n;
+
+function run(mi,sel,off){
+ const m=M[mi],st=S[mi],steps=[],r={mi,steps},P=(c,t)=>steps.push({c,t});
+ const bad=t=>{P("bad",t);r.fault=t.split(":")[0];st.f++;return r};
+ let lin;
+ if(mi<2){
+  const ix=sel>>3;P("seg","Selector "+hex(BigInt(sel),4)+" → GDT index "+ix+", RPL "+(sel&3));
+  if(sel&4)return bad("Segment fault: the LDT is not simulated");
+  if(ix>=5)return bad("Segment fault: index outside the GDT");
+  const d=GDT[ix];if(!d)return bad("Segment fault: segment not present");
+  if(off>d.l)return bad("Segment fault: offset "+hex(off)+" exceeds limit "+hex(d.l));
+  lin=(d.b+off)&0xFFFFFFFFn;P("seg","Linear = base "+hex(d.b)+" + offset "+hex(off)+" = "+hex(lin,8));
+ }else{
+  const top=off>>47n;
+  if(top!==0n&&top!==0x1FFFFn)return bad("Non-canonical address: bits 63–48 must equal bit 47");
+  lin=off;P("seg","64-bit mode: segment bases are 0, so linear = virtual");
+ }
+ r.lin=lin;
+ const hit=st.tlb.slice(0,tlbSize).findIndex(e=>e&&(lin>>BigInt(e.s))===e.v);
+ if(hit>=0){const e=st.tlb[hit];e.l=++st.tick;st.h++;r.hit=1;r.slot=hit;
+  P("hit","TLB hit (slot "+hit+", "+SZ[e.s]+" page): no table walk");
+  r.phys=e.p+(lin&mask(e.s));P("ok","Physical = "+hex(r.phys));return r}
+ st.m++;P("miss","TLB miss: walking the page tables");
+ let t=st.root;
+ for(let i=0;i<m.L;i++){
+  const k=idxOf(m,lin,i),s=shiftOf(m,i);
+  P("walk","Level "+(i+1)+" ("+m.ln[i]+"): index "+k);
+  const e=t&&t[k];
+  if(!e)return bad("Page fault: "+m.ln[i]+" entry "+k+" not present");
+  if(e.frame!==undefined){
+   const o=lin&mask(s);r.phys=e.frame*PS+o;
+   P("walk",SZ[s]+" page: frame "+hex(e.frame)+", offset "+hex(o));
+   let v=-1;for(let j=0;j<tlbSize;j++)if(!st.tlb[j]){v=j;break}
+   if(v<0){v=0;for(let j=1;j<tlbSize;j++)if(st.tlb[j].l<st.tlb[v].l)v=j;P("warn","TLB full: evicting the least recently used entry (slot "+v+")")}
+   st.tlb[v]={s,v:lin>>BigInt(s),p:r.phys-o,l:++st.tick};r.slot=v;r.ins=1;
+   P("ok","Physical = "+hex(r.phys));return r}
+  t=e.next;
+ }
+ return r}
+
+const PRE=[
+[["0010","00003025","Normal page"],["0010","00003FFF","Same page (TLB hit)"],["0020","00812345","4 MB page"],["0010","00100000","Segment fault"],["0010","00000000","Page fault"],["0028","00000000","Bad selector"]],
+[["0020","C0403025","Frame above 4 GB"],["0020","C0403FFF","Same page (TLB hit)"],["0020","00403025","Low page"],["0020","801234AB","2 MB page"],["0020","40000000","PDPT fault"],["0020","C0404000","Table fault"]],
+[["","00007F1234567ABC","User page"],["","00007F1234567DEF","Same page (TLB hit)"],["","FFFF800000001025","Kernel page"],["","00007F00002ABCDE","2 MB page"],["","0000000040123456","1 GB page"],["","0000800000000000","Non-canonical"],["","00007F1234568000","Table fault"]]];
+
+function exec(mi,sh,oh){
+ const o=BigInt("0x"+oh),r=mi<2?run(mi,parseInt(sh,16)&0xFFFF,o&0xFFFFFFFFn):run(mi,0,o&0xFFFFFFFFFFFFFFFFn);
+ lastR[mi]=r;hist.unshift({mi,inp:(mi<2?sh.toUpperCase()+":":"")+oh.toUpperCase(),out:r.fault||hex(r.phys),tag:r.fault?"Fault":r.hit?"TLB hit":"TLB miss",bad:!!r.fault});
+ if(hist.length>12)hist.pop();return r}
+const okHex=s=>/^[0-9a-f]{1,16}$/i.test(s.trim());
+function go(){const s=$("sel").value.trim().replace(/^0x/i,""),o=$("off").value.trim().replace(/^0x/i,"");
+ if(!okHex(o)||(cur<2&&!okHex(s))){$("err").textContent="Enter valid hexadecimal values.";return}
+ $("err").textContent="";exec(cur,s,o);render()}
+
+function bd(r){if(!r||r.lin===undefined)return'<p class="mut">No linear address was produced.</p>';
+ const m=M[r.mi],f=m.b.map((b,i)=>[m.ln[i],b,idxOf(m,r.lin,i)]);f.push(["Offset",12,Number(r.lin&0xFFFn)]);
+ return'<div class="bar">'+(m.ab?'<div class="fld" style="flex:16 1 0;--h:200"><small>Sign ext.</small><b>16 bits</b><i>copy of bit 47</i></div>':"")+
+ f.map((a,i)=>`<div class="fld" style="flex:${a[1]} 1 0;--h:${i*55+10}"><small>${a[0]}</small><b>${a[2]}</b><i>${a[1]} bits · ${hex(BigInt(a[2]))}</i></div>`).join("")+"</div>"}
+
+function render(){
+ const m=M[cur],st=S[cur],r=lastR[cur];
+ $("res").innerHTML=!r?'<p class="mut">Pick an example or enter an address, then press Translate.</p>':
+  r.fault?`<div class="big bad">${r.fault}</div><div class="mut">No physical address was produced.</div>`:
+  `<div class="big ok">${hex(r.phys)}</div><div class="mut">Physical address · ${r.hit?"TLB hit":"TLB miss, table walk"}</div>`;
+ $("bd").innerHTML=r?bd(r):"";
+ $("steps").innerHTML=r?r.steps.map(s=>`<li class="${s.c}">${s.t}</li>`).join(""):"";
+ let h="<tr><th>Slot</th><th>VPN</th><th>Page</th><th>Physical base</th><th>Last used</th></tr>";
+ for(let i=0;i<tlbSize;i++){const e=st.tlb[i],c=r&&r.slot===i?(r.hit?"hit":r.ins?"new":""):"";
+  h+=e?`<tr class="${c}"><td>${i}</td><td>${hex(e.v)}</td><td>${SZ[e.s]}</td><td>${hex(e.p)}</td><td>${e.l}</td></tr>`:`<tr><td>${i}</td><td class="e" colspan="4">empty</td></tr>`}
+ $("tlb").innerHTML=h;
+ const n=st.h+st.m,ra=n?st.h/n:0;
+ $("tiles").innerHTML=[["Hits",st.h],["Misses",st.m],["Faults",st.f],["Hit ratio",(ra*100).toFixed(1)+"%"]].map(a=>`<div class="tile"><b>${a[1]}</b><span>${a[0]}</span></div>`).join("");
+ $("eat").textContent=n?`${m.n}: effective access time = ${eat(cur,ra).toFixed(1)} ns (hit ${T_TLB+T_MEM} ns, miss ${T_TLB+(m.L+1)*T_MEM} ns).`:`${m.n}: a TLB miss costs ${T_TLB+(m.L+1)*T_MEM} ns, a hit ${T_TLB+T_MEM} ns.`;
+ $("hist").innerHTML="<tr><th>Mode</th><th>Input</th><th>Result</th><th>Outcome</th></tr>"+(hist.length?hist.map(x=>`<tr><td>${M[x.mi].n}</td><td>${x.inp}</td><td class="${x.bad?"bad":""}">${x.out}</td><td><span class="tag">${x.tag}</span></td></tr>`).join(""):'<tr><td class="e" colspan="4">No translations yet.</td></tr>');
+}
+
+function setMode(i){cur=i;
+ [...$("tabs").children].forEach((b,j)=>b.classList.toggle("on",j===i));
+ $("selg").hidden=i===2;$("offl").textContent=i===2?"Virtual address (hex, 64-bit)":"Offset (hex)";
+ $("chips").innerHTML="";
+ PRE[i].forEach(p=>{const b=document.createElement("button");b.className="chip";b.textContent=p[2];
+  b.onclick=()=>{$("sel").value=p[0];$("off").value=p[1];go()};$("chips").appendChild(b)});
+ $("sel").value=PRE[i][0][0]||"0010";$("off").value=PRE[i][0][1];$("err").textContent="";render()}
+M.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m.n;b.onclick=()=>setMode(i);$("tabs").appendChild(b)});
+[1,2,4,8,16,32,64].forEach(z=>{const o=document.createElement("option");o.value=z;o.textContent=z;if(z===4)o.selected=true;$("sz").appendChild(o)});
+const flush=()=>{S.forEach(s=>s.tlb=[]);lastR=lastR.map(r=>r&&Object.assign({},r,{slot:undefined}))};
+$("go").onclick=go;
+$("demo").onclick=()=>{PRE[cur].forEach(p=>exec(cur,p[0],p[1]));render()};
+$("fl").onclick=()=>{flush();render()};
+$("rs").onclick=()=>{S.forEach(s=>{s.h=s.m=s.f=0});hist=[];render()};
+$("sz").onchange=e=>{tlbSize=+e.target.value;flush();render()};
+$("off").onkeydown=$("sel").onkeydown=e=>{if(e.key==="Enter")go()};
+$("th").onclick=()=>{const d=document.documentElement,dk=matchMedia("(prefers-color-scheme: dark)").matches;
+ const now=d.dataset.theme||(dk?"dark":"light");d.dataset.theme=now==="dark"?"light":"dark"};
+
+function exp(){const out=[];for(const z of [1,2,4,8,16,32,64]){let tl=[],tk=0,h=0,x=12345;
+ for(let n=0;n<2000;n++){x=(Math.imul(x,1103515245)+12345)>>>0;const hot=((x>>>8)%100)<80;
+  x=(Math.imul(x,1103515245)+12345)>>>0;const p=hot?(x>>>16)%8:(x>>>16)%64;
+  const i=tl.findIndex(e=>e.p===p);
+  if(i>=0){h++;tl[i].l=++tk}else if(tl.length<z)tl.push({p,l:++tk});
+  else{let v=0;tl.forEach((e,j)=>{if(e.l<tl[v].l)v=j});tl[v]={p,l:++tk}}}
+ out.push({z,h:h/2000})}return out}
+function chart(){const X=exp(),W=600,H=250,L=48,R=16,T=14,B=48,xs=i=>L+i*(W-L-R)/6,ys=v=>T+(1-(v-100)/400)*(H-T-B),C=["var(--acc)","var(--warn)","var(--bad)"];
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Effective access time versus TLB size for IA-32, PAE and x86-64">`;
+ for(let v=100;v<=500;v+=100)s+=`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end">${v} ns</text>`;
+ X.forEach((p,i)=>s+=`<text x="${xs(i)}" y="${H-28}" text-anchor="middle">${p.z}</text><text x="${xs(i)}" y="${H-12}" text-anchor="middle">${(p.h*100).toFixed(0)}%</text>`);
+ M.forEach((m,k)=>{s+=`<polyline fill="none" stroke="${C[k]}" stroke-width="2.5" points="${X.map((p,i)=>xs(i)+","+ys(eat(k,p.h))).join(" ")}"/>`;
+  X.forEach((p,i)=>s+=`<circle cx="${xs(i)}" cy="${ys(eat(k,p.h))}" r="3.5" fill="${C[k]}"/>`)});
+ $("chart").innerHTML=s+"</svg>";
+ $("lg").innerHTML=M.map((m,k)=>`<span><i style="background:${C[k]}"></i>${m.n}</span>`).join("")}
+chart();setMode(0);
+</script></body></html>
